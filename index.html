@@ -218,6 +218,28 @@
     color:var(--ember-bright);
   }
   .price-amount::before{content:"$ ";}
+    /* sopa especial dentro de la card */
+  .special-price{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top:10px;
+    padding:10px 14px;
+    background:rgba(226,113,29,0.10);
+    border:1px solid var(--ember);
+    border-radius:10px;
+  }
+  .special-label{
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    font-weight:600;
+    color:var(--gold);
+  }
+  .special-amount{
+    font-family:'Anton', sans-serif;
+    font-size:20px;
+    color:var(--ember-bright);
+  }
+  .special-amount::before{content:"$ ";}
 
   /* list-style rows for entradas/bebidas */
   .rows{
@@ -226,6 +248,9 @@
     border-radius:14px;
     overflow:hidden;
   }
+
+    .rows + .rows{margin-top:28px;}
+
   .row-item{
     display:flex; justify-content:space-between; align-items:center;
     padding:13px 18px;
@@ -274,9 +299,84 @@
   @media(max-width:480px){
     .hero-meta{flex-direction:column; gap:8px;}
   }
+
+
+  
+  /* ---------- POPUP DE AVISO ---------- */
+  .popup-overlay{
+    position:fixed; inset:0; z-index:100;
+    display:flex; align-items:center; justify-content:center;
+    padding:20px;
+    background:rgba(10,7,5,0.78);
+    backdrop-filter:blur(4px);
+    opacity:0; visibility:hidden;
+    transition:opacity .3s ease, visibility .3s ease;
+  }
+  .popup-overlay.show{opacity:1; visibility:visible;}
+
+  .popup-box{
+    position:relative;
+    width:100%; max-width:380px;
+    text-align:center;
+    padding:34px 26px 28px;
+    background:var(--bg-panel);
+    border:1px solid var(--ember);
+    border-radius:16px;
+    box-shadow:0 20px 50px var(--shadow), 0 0 0 6px rgba(226,113,29,0.10);
+    overflow:hidden;
+    transform:translateY(14px) scale(.96);
+    transition:transform .3s ease;
+  }
+  .popup-overlay.show .popup-box{transform:translateY(0) scale(1);}
+
+  .popup-icon{font-size:42px; line-height:1; margin-bottom:10px;}
+  .popup-box h2{
+    margin:0 0 8px;
+    font-size:26px;
+    color:var(--ember-bright);
+  }
+  .popup-box p{
+    margin:0;
+    color:var(--cream);
+    font-size:15px;
+    line-height:1.5;
+  }
+  .popup-box p span{color:var(--cream-dim); font-size:13px;}
+
+  .popup-close{
+    position:absolute; top:10px; right:10px;
+    width:34px; height:34px;
+    border:none; border-radius:50%;
+    background:transparent;
+    color:var(--cream-dim);
+    font-size:22px; line-height:1;
+    cursor:pointer;
+    transition:background .2s ease, color .2s ease;
+  }
+  .popup-close:hover{background:rgba(226,113,29,0.15); color:var(--cream);}
+
+  .popup-timer{
+    position:absolute; left:0; bottom:0;
+    height:4px; width:100%;
+    background:linear-gradient(90deg, var(--ember), var(--ember-bright));
+    transform-origin:left;
+  }
+  .popup-overlay.show .popup-timer{animation:popupTimer 5s linear forwards;}
+  @keyframes popupTimer{from{transform:scaleX(1);} to{transform:scaleX(0);}}
+
 </style>
 </head>
 <body>
+
+  <div class="popup-overlay" id="popup" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+  <div class="popup-box">
+    <button class="popup-close" id="popupClose" aria-label="Cerrar">&times;</button>
+    <div class="popup-icon">🍗</div>
+    <h2 class="display" id="popupTitle">¡Recuerda!</h2>
+    <p>Nuestro menú ha cambiado.<br><span>Revisa los nuevos precios y productos.</span></p>
+    <div class="popup-timer"></div>
+  </div>
+</div>
 
 <header class="hero">
   <img class="hero-logo" src="assets/hero_chicken.png" alt="Asadero y Broaster a Fuego Lento">
@@ -308,11 +408,16 @@ const MENU = {
     subtitle: "Ideales para compartir en familia",
     type: "combos",
     items: [
-      { name:"Combo 1", price:"52.000", tag:"1 Pollo Asado", desc:"Papa Salada, Plátano con queso y bocadillo, Arepa y Gaseosa 1.5lts", img:"assets/icon_combo1.png"},
-      { name:"Combo 2", price:"71.000", tag:"1 1/2 Pollo Asado", desc:"Papa Salada, Plátano con queso y bocadillo, Arepa y Gaseosa 1.5lts", img:"assets/icon_combo2.png"},
-      { name:"Combo 3", price:"53.000", tag:"1 Pollo Broaster", desc:"Papa Francesa, Patacón, Yuca, Arepa y Gaseosa 1.5lts", img:"assets/icon_combo3.png"},
-      { name:"Combo 4", price:"72.000", tag:"1 1/2 Pollo Broaster", desc:"Papa Francesa, Patacón, Yuca, Arepa y Gaseosa 1.5lts", img:"assets/icon_combo4.png"},
-      { name:"Combo Mixto", price:"53.000", tag:"1/2 Pollo Asado + 1/2 Pollo Broaster", desc:"Papa Francesa, Papa Salada, Patacones, Yuca, Arepa y Gaseosa 1.5lts", img:"assets/icon_combomixto.png"},
+      { name:"Combo 1", price:"57.000", tag:"1 Pollo Broaster", desc:"Papa Francesa, Patacón, Yuca, Arepa y Gaseosa 1.5lts", img:"assets/icon_combo1.png"},
+      { name:"Combo 2", price:"77.000", tag:"1 1/2 Pollo Broaster", desc:"Papa Francesa, Patacón, Yuca, Arepa y Gaseosa 1.5lts", img:"assets/icon_combo2.png"},
+      { name:"Combo 3", price:"100.000", tag:"2 Pollos Broaster", desc:"Papa Francesa, Patacón, Yuca, Arepa y Gaseosa 2.5lts", img:"assets/icon_combo3.png"},
+      { name:"Combo 4", price:"56.000", tag:"1 Pollo Asado", desc:"Papa Salada, Plátano con queso y bocadillo, Arepa y Gaseosa 1.5lts", img:"assets/icon_combo4.png"},
+      { name:"Combo 5", price:"76.000", tag:"1 1/2 Pollo Asado", desc:"Papa Salada, Plátano con queso y bocadillo, Arepa y Gaseosa 1.5lts", img:"assets/icon_combo5.png"},
+      { name:"Combo 6", price:"98.000", tag:"2 Pollos Asados", desc:"Papa Salada, Plátano con queso y bocadillo, Arepa y Gaseosa 2.5lts", img:"assets/icon_combo6.png"},
+      { name:"Combo Mixto", price:"57.000", tag:"1/2 Pollo Asado + 1/2 Pollo Broaster", desc:"Papa Francesa, Papa Salada, Patacón, Yuca, Arepa y Gaseosa 1.5lts", img:"assets/icon_combomixto.png"},
+      { name:"Combo Familiar Mixto", price:"105.000", tag:"1 Pollo Broaster + 1 Pollo Asado", desc:"Papa Salada, Papa Francesa, Yuca, Arepa, Plátano con queso y bocadillo y Gaseosa 2.5lts", img:"assets/icon_combomixto.png"},
+      { name:"Promoción 1", price:"52.000", tag:"1 Pollo Broaster", desc:"Yuca, Papa Francesa y Arepa", img:"assets/icon_promocion.png"},
+      { name:"Promoción 2", price:"28.000", tag:"1/2 Pollo Broaster", desc:"Yuca, Papa Francesa y Arepa", img:"assets/icon_promocion2.png"},
     ]
   },
   comida_rapida: {
@@ -332,49 +437,49 @@ const MENU = {
     ]
   },
   broaster: {
-    label:"Pollo Broaster",
-    title:"🔥 Pollo Broaster",
-    subtitle:"Pollo asado y pollo broaster por porciones, más hamburguesas",
+    label:"Pollo Asado y Broaster",
+    title:"🔥 Pollo Asado y Broaster",
+    subtitle:"Por porciones",
     type:"rows-plus",
-    rows:[
-      {name:"1 Pollo Asado", side:"Papa Salada - Arepa", price:"42.000"},
-      {name:"1/2 Pollo Asado", side:"Papa Salada - Arepa", price:"22.000"},
-      {name:"1/4 Pollo Asado", side:"Papa Salada - Arepa", price:"13.000"},
-      {name:"1 Pollo Broaster", side:"Arepa y Yuca", price:"43.000"},
-      {name:"1/4 Pollo Broaster", side:"Arepa y Yuca", price:"23.000"},
-      {name:"1/4 Pollo Broaster", side:"Arepa y Yuca", price:"13.500"},
+        groups:[
+      [
+        {name:"1 Pollo Asado", side:"Papa Salada y Arepa", price:"45.000"},
+        {name:"1/2 Pollo Asado", side:"Papa Salada y Arepa", price:"23.500"},
+        {name:"1/4 Pollo Asado", side:"Papa Salada y Arepa", price:"13.500"},
+      ],
+      [
+        {name:"1 Pollo Broaster", side:"Arepa y Yuca", price:"46.000"},
+        {name:"1/2 Pollo Broaster", side:"Arepa y Yuca", price:"24.000"},
+        {name:"1/4 Pollo Broaster", side:"Arepa y Yuca", price:"14.000"},
+      ]
     ]
   },
   carta: {
     label:"Platos a la Carta",
     title:"Platos a la Carta",
-    subtitle:"Todos incluyen Arroz, Patacón, Papa Francesa y Ensalada — $25.000",
+    subtitle:"Cada plato incluye los acompañamientos indicados",
     type:"cards",
     items:[
-      { name:"Pechuga a la Plancha", price:"25.000", desc:"Arroz, Patacón, Papa Francesa y Ensalada", img:"assets/photo_pechuga_plancha.png"},
-      { name:"Carne a la Plancha", price:"25.000", desc:"Arroz, Patacón, Papa Francesa y Ensalada", img:"assets/photo_carne_plancha.png"},
-      { name:"Chuleta Valluna", price:"25.000", desc:"Arroz, Patacón, Papa Francesa y Ensalada", img:"assets/photo_chuleta_valluna.png"},
-      { name:"Tabla Mixta", price:"25.000", desc:"Arroz, Patacón, Papa Francesa y Ensalada", img:"assets/photo_tabla_mixta.png"},
-      { name:"Pechuga Gratinada", price:"25.000", desc:"Arroz, Patacón, Papa Francesa y Ensalada", img:"assets/photo_pechuga_gratinada.png"},
-      { name:"Lomo de Cerdo", price:"25.000", desc:"Arroz, Patacón, Papa Francesa y Ensalada", img:"assets/photo_lomo_cerdo.png"},
-    ]
-  },
-  parrilla: {
-    label:"Parrilla y Carta Corriente",
-    title:"A la Parrilla / Carta Corriente",
-    subtitle:"Arroz, Patacón, Papa Francesa y Ensalada salvo donde se indique",
-    type:"cards",
-    items:[
-      { name:"Sobrebarriga en Salsa o a la Parrilla", price:"25.000", desc:"Arroz, Papa y Yuca al Vapor con Ensalada", img:"assets/photo_sobrebarriga.png"},
-      { name:"Churrasco", price:"25.000", desc:"Arroz, Patacón, Papa Francesa y Ensalada", img:"assets/photo_churrasco.png"},
-      { name:"Mojarra", price:"25.000", desc:"Arroz, Patacón, Papa Francesa y Ensalada", img:"assets/photo_mojarra.png"},
-      { name:"Arroz con Pollo", price:"22.000", desc:"Arroz, Patacón, Papa Francesa y Ensalada", img:"assets/photo_arroz_con_pollo.png"},
-      { name:"Bandeja con Pollo Asado", price:"21.500", desc:"Arroz, Patacón, Papa Francesa y Ensalada", img:"assets/photo_bandeja_pollo_asado.png"},
-      { name:"Costillitas BBQ", price:"25.000", desc:"Arroz, Patacón, Papa Francesa y Ensalada", img:"assets/photo_costillitas_bbq.png"},
-      { name:"Bagre en Salsa o a la Parrilla", price:"25.000", desc:"Arroz, Papa y Yuca al Vapor con Ensalada", img:"assets/photo_bagre_salsa.png"},
-      { name:"Trucha", price:"25.000", desc:"Arroz, Patacón, Papa Francesa y Ensalada", img:"assets/photo_trucha.png"},
-      { name:"Alitas BBQ", price:"22.000", desc:"Arroz, Patacón, Papa Francesa y Ensalada", img:"assets/photo_alitas_bbq.png"},
-      { name:"Bandeja con Pollo Broaster", price:"22.000", desc:"Arroz, Patacón, Papa Francesa y Ensalada", img:"assets/photo_bandeja_pollo_broaster.png"},
+      { name:"Pechuga a la Plancha", price:"28.000", desc:"Papa Francesa, Yuca, Arroz y Ensalada", img:"assets/photo_pechuga_plancha.png"},
+      { name:"Pechuga Gratinada", price:"28.000", desc:"Papa Francesa, Arroz y Ensalada", img:"assets/photo_pechuga_gratinada.png"},
+      { name:"Chuleta Valluna", price:"28.000", desc:"Papa Francesa, Yuca, Arroz y Ensalada", img:"assets/photo_chuleta_valluna.png"},
+      { name:"Chuleta", price:"28.000", desc:"Papa Francesa, Yuca, Arroz y Ensalada", img:"assets/photo_chuleta_valluna.png"}, /* TEMP: falta foto */
+      { name:"Lengua en Salsa", price:"28.000", desc:"Papa Sudada, Arroz y Ensalada", img:"assets/lengua_salsa.png"}, /* TEMP: falta foto */
+      { name:"Sobrebarriga", price:"30.000", desc:"Papa Sudada, Arroz y Ensalada", img:"assets/photo_sobrebarriga.png"},
+      { name:"Costillitas BBQ", price:"28.000", desc:"Papa Francesa, Yuca, Arroz y Ensalada", img:"assets/photo_costillitas_bbq.png"},
+      { name:"Churrasco", price:"30.000", desc:"Papa Francesa, Yuca, Arroz y Ensalada", img:"assets/photo_churrasco.png"},
+      { name:"Carne a la Plancha", price:"28.000", desc:"Papa Francesa, Yuca, Patacón y Ensalada", img:"assets/photo_carne_plancha.png"},
+      { name:"Tabla Mixta", price:"30.000", desc:"Papa Francesa, Yuca, Patacón y Ensalada", img:"assets/photo_tabla_mixta.png"},
+      { name:"Lomo de Cerdo", price:"28.000", desc:"Papa Francesa, Yuca, Arroz y Ensalada", img:"assets/photo_lomo_cerdo.png"},
+      { name:"Punta de Anca", price:"28.000", desc:"Papa Francesa, Yuca, Arroz y Ensalada", img:"assets/photo_carne_plancha.png"}, /* TEMP: falta foto */
+      { name:"Bagre en Salsa", price:"28.000", desc:"Papa Sudada, Arroz y Ensalada", img:"assets/photo_bagre_salsa.png"},
+      { name:"Mojarra", price:"28.000", desc:"Papa Francesa, Yuca, Arroz y Ensalada", img:"assets/photo_mojarra.png"},
+      { name:"Trucha", price:"28.000", desc:"Papa Francesa, Yuca, Arroz y Ensalada", img:"assets/photo_trucha.png"},
+      { name:"Trucha al Ajillo", price:"28.000", desc:"Papa Francesa, Arroz y Ensalada", img:"assets/trucha_ajillo.png"}, /* TEMP: falta foto */
+      { name:"Alitas BBQ", price:"25.000", desc:"Papa Francesa, Yuca y Ensalada", img:"assets/photo_alitas_bbq.png"},
+      { name:"Arroz con Pollo", price:"25.000", desc:"Papa Francesa, Yuca y Ensalada", img:"assets/photo_arroz_con_pollo.png"},
+      { name:"Bandeja con Pollo Broaster", price:"25.500", desc:"1/4 de Pollo, Arroz, Papa Francesa, Patacón, Ensalada y Yuca", img:"assets/photo_bandeja_pollo_broaster.png"},
+      { name:"Bandeja con Pollo Asado", price:"25.000", desc:"1/4 de Pollo, Arroz, Papa Francesa, Patacón, Ensalada y Yuca", img:"assets/photo_bandeja_pollo_asado.png"},
     ]
   },
   entradas: {
@@ -383,16 +488,16 @@ const MENU = {
     subtitle:"Para acompañar o abrir el apetito",
     type:"entradas",
     entradas:[
-    {name:"Francesa", price:"7.000"},
-    {name:"Croquetas de Yuca", price:"6.000"},
-    {name:"Papa Salada", price:"5.000"},
-    {name:"Patacón", price:"6.000"},
-    {name:"Plátano Maduro", price:"7.000"},
-    {name:"Arroz", price:"3.500"},
-    {name:"Ensalada", price:"3.500"},
-    {name:"Arepa", price:"3.000"},
-  ],
-    sopa:{ name:"Sopa del Día", desc:"Con coroz", price:"10.000", img:"assets/sopa_bowl.png" }
+      {name:"Francesa", price:"7.000"},
+      {name:"Papa Salada", price:"5.000"},
+      {name:"Croquetas de Yuca", price:"5.000"},
+      {name:"Patacón", price:"6.000"},
+      {name:"Plátano Maduro", price:"7.000"},
+      {name:"Arroz", price:"3.500"},
+      {name:"Ensalada", price:"3.500"},
+      {name:"Arepa", price:"3.000"},
+    ],
+      sopa:{ name:"Sopa del Día", desc:"Con arroz y aguacate", price:"10.000", especial:"12.000", img:"assets/sopa_bowl.png" }
   },
   bebidas: {
     label:"Bebidas",
@@ -400,15 +505,16 @@ const MENU = {
     subtitle:"Naturales y gaseosas",
     type:"bebidas",
     items:[
-    {name:"Limonada Natural (Personal)", price:"5.000"},
-    {name:"Jugo Natural en Agua (Personal)", price:"6.000"},
-    {name:"Jugo Natural en Leche (Personal)", price:"7.000"},
-    {name:"Cerveza en Botella", price:"4.000"},
-    {name:"Gaseosa 250ml", price:"2.500"},
-    {name:"Gaseosa 350ml", price:"3.500"},
-    {name:"Gaseosa 20oz", price:"4.000"},
-    {name:"Gaseosa 1.5lts", price:"8.000"},
-  ]
+      {name:"Limonada Natural", price:"5.000"},
+      {name:"Jugo Natural en Agua", price:"6.000"},
+      {name:"Jugo Natural en Leche", price:"7.000"},
+      {name:"Club Colombia", price:"5.000"},
+      {name:"Cerveza en Botella", price:"4.000"},
+      {name:"Gaseosa 350ml", price:"3.500"},
+      {name:"Gaseosa 20oz", price:"4.000"},
+      {name:"Gaseosa 1.5lts", price:"8.000"},
+      {name:"Gaseosa 2.5lts", price:"9.000"},
+    ]
   }
 };
 
@@ -465,17 +571,18 @@ function renderSection(key){
     html += `<div class="grid">${s.salchipapas.map(p=>cardHTML(p)).join('')}</div>`;
   }
 
-  if(s.type === 'rows-plus'){
-    html += `<div class="rows">
-      ${s.rows.map(r=>`
-        <div class="row-item">
-          <div>
-            <div class="name">${r.name}</div>
-            <div class="desc" style="color:var(--cream-dim); font-size:12px; margin-top:2px;">${r.side}</div>
-          </div>
-          <div class="amount">${r.price}</div>
-        </div>`).join('')}
-    </div>`;
+    if(s.type === 'rows-plus'){
+    html += s.groups.map(group => `
+      <div class="rows">
+        ${group.map(r=>`
+          <div class="row-item">
+            <div>
+              <div class="name">${r.name}</div>
+              <div class="desc" style="color:var(--cream-dim); font-size:12px; margin-top:10px;">${r.side}</div>
+            </div>
+            <div class="amount">${r.price}</div>
+          </div>`).join('')}
+      </div>`).join('');
   }
 
   if(s.type === 'entradas'){
@@ -493,6 +600,10 @@ function renderSection(key){
           <h3>${s.sopa.name}</h3>
           <p class="desc">${s.sopa.desc}</p>
           <div class="price">${s.sopa.price}</div>
+          <div class="special-price">
+            <span class="special-label">Sopa Especial</span>
+            <span class="special-amount">${s.sopa.especial}</span>
+          </div>
         </div>
       </div>
     </div>`;
@@ -555,6 +666,29 @@ buildSections();
 /* deep-link support */
 const initialKey = window.location.hash.replace('#','');
 if(initialKey && MENU[initialKey]) showSection(initialKey);
+
+/* ============ POPUP DE AVISO ============ */
+const popup = document.getElementById('popup');
+let popupTimeout;
+
+function closePopup(){
+  clearTimeout(popupTimeout);
+  popup.classList.remove('show');
+}
+
+// se muestra al cargar y se cierra solo a los 5 segundos
+requestAnimationFrame(()=> popup.classList.add('show'));
+popupTimeout = setTimeout(closePopup, 5000);
+
+// cerrar con la X
+document.getElementById('popupClose').addEventListener('click', closePopup);
+
+// cerrar tocando afuera de la ventana
+popup.addEventListener('click', (e)=>{ if(e.target === popup) closePopup(); });
+
+// cerrar con la tecla Esc
+document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closePopup(); });
+
 </script>
 </body>
 </html>
