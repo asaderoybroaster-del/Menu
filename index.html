@@ -329,7 +329,14 @@
   }
   .popup-overlay.show .popup-box{transform:translateY(0) scale(1);}
 
-  .popup-icon{font-size:42px; line-height:1; margin-bottom:10px;}
+    .popup-logo{
+    width:96px; height:96px;
+    border-radius:50%;
+    object-fit:cover;
+    border:3px solid var(--gold);
+    box-shadow:0 0 0 6px rgba(201,154,74,0.12), 0 10px 30px var(--shadow);
+    margin-bottom:14px;
+  }
   .popup-box h2{
     margin:0 0 8px;
     font-size:26px;
@@ -371,7 +378,7 @@
   <div class="popup-overlay" id="popup" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
   <div class="popup-box">
     <button class="popup-close" id="popupClose" aria-label="Cerrar">&times;</button>
-    <div class="popup-icon">🍗</div>
+    <img class="popup-logo" src="assets/hero_chicken.png" alt="Asadero y Broaster a Fuego Lento">
     <h2 class="display" id="popupTitle">¡Recuerda!</h2>
     <p>Nuestro menú ha cambiado.<br><span>Revisa los nuevos precios y productos.</span></p>
     <div class="popup-timer"></div>
